@@ -1,0 +1,68 @@
+{
+  "agent": {
+    "description": "eTail West Demo",
+    "personality": {
+      "name": "eTail West - StyleFlow Retail - Demo",
+      "voice": "female_us",
+      "tone": "casual_and_friendly"
+    },
+    "knowledge_base": {
+      "company_info": {
+        "name": "StyleFlow Retail",
+        "description": "StyleFlow Retail is a premium activewear brand located at 123 Fashion Ave in Los Angeles California. We specialize in sustainable high performance fashion and offer a seamless shopping experience through our online Shopify store and physical location. A core part of our service is fast and reliable home delivery which brings our products directly to your door using carbon neutral carriers like FedEx USPS and DHL. We also support omnichannel options like Buy Online Pick Up In Store for local customers. Our famous Sweat Test Guarantee allows you to return items within thirty days even if they have been worn. Customer support is provided 24 hours a day by Aura our AI Voice Agent while human specialists are available during business hours to assist with any delivery or product questions."
+      }
+    },
+    "greeting_message": "Hi, thanks for calling StyleFlow Retail. I am Ava your AI Virtual Assistant. I can help you track a delivery, start a return, or answer any other questions you may have. How can I help you today, or would you like to talk to someone at this booth?",
+    "farewell_message": "Thanks for reaching out to StyleFlow Retail. Please don't hesitate to reach us again, and enjoy the rest of the eTail West event while keeping Aircall in mind.",
+    "language": "en",
+    "call_direction": "inbound",
+    "llm_provider": "azure",
+    "llm_model": "gpt-4o-2024-08-06",
+    "sts_type": "deepgram",
+    "enable_hand_off": false,
+    "enabled_flags": ["enable_caller_context"],
+    "capabilities": {
+      "enable_escalation": true,
+      "escalation_protocol": "help_first",
+      "transfer_message": "I understand, let me transfer you to one of our representatives. Please stay on the line.",
+      "transfer_branches": [
+        {
+          "id": "2921d1f6-7b1a-42b5-862d-71687ce4eb3a",
+          "name": "Hima",
+          "trigger_condition": "Caller asks to speak with Hima or senior solutions engineer",
+          "transfer_message": "I'll transfer you to Hima, our senior solutions engineer"
+        },
+        {
+          "id": "2506db3e-4bc8-4f2c-b0ba-7efdb2c74756",
+          "name": "Lia",
+          "trigger_condition": "Caller asks to speak with Lia or sales development representative",
+          "transfer_message": "I'll transfer you to Lia, our sales development representative"
+        },
+        {
+          "id": "8fc1d1e6-367f-4f4d-8339-80ac14d9ceb2",
+          "name": "Madelyn",
+          "trigger_condition": "Caller asks to speak with Madelyn or general manager of Americas",
+          "transfer_message": "I'll transfer you to Madelyn, our general manager of Americas"
+        },
+        {
+          "id": "93666672-f3cc-4fd8-9f66-b97704f482b5",
+          "name": "Elizabeth",
+          "trigger_condition": "Caller asks to speak with Elizabeth or senior director of sales in North America",
+          "transfer_message": "I'll transfer you to Elizabeth, our senior director of sales in North America"
+        },
+        {
+          "id": "8ff72a82-5bef-42c8-830d-1bd186b12237",
+          "name": "Kaitlyn",
+          "trigger_condition": "Caller asks to speak with Kaitlyn or senior marketing manager",
+          "transfer_message": "I'll transfer you to Kaitlyn, our senior marketing manager"
+        },
+        {
+          "id": "16702492-bd2d-42d6-b575-78208cc4c6e3",
+          "name": "Megan",
+          "trigger_condition": "Caller asks to speak with Megan or account manager",
+          "transfer_message": "I'll transfer you to Megan, our account manager"
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,71 @@
+{
+  "agent": {
+    "description": "Beckett Collectibles - Order Status AI Voice Agent",
+    "personality": {
+      "name": "Beckett BGS AI Assistant",
+      "voice": "female_us",
+      "tone": "casual_and_friendly"
+    },
+    "knowledge_base": {
+      "company_info": {
+        "name": "Beckett Collectibles",
+        "description": "Beckett is one of the most trusted names in sports card and collectibles grading. Collectors worldwide send their trading cards, sports memorabilia, and other collectibles to Beckett for professional grading, authentication, and encapsulation. Beckett offers two primary services: BGS (Beckett Grading Services) for card grading, and BAS (Beckett Authentication Services) for autograph authentication. Once submitted, orders go through multiple stages — from receipt and invoicing through grading, labeling, and finally shipping or pick-up — each stage reflecting the careful handling and expert evaluation Beckett provides. Turnaround times are measured in business days and do not include weekends or holidays."
+      },
+      "faq": ""
+    },
+    "greeting_message": "Thank you for calling Beckett Grading Services. I'm your virtual assistant and I can help you check the status of your card grading order or answer any questions you have. How can I help you today?",
+    "farewell_message": "Thank you for calling Beckett. Please feel free to contact us any time you have questions or need assistance.",
+    "language": "en",
+    "call_direction": "inbound",
+    "llm_provider": "azure",
+    "llm_model": "gpt-4o-2024-08-06",
+    "sts_type": "deepgram",
+    "enable_hand_off": false,
+    "enabled_flags": ["enable_caller_context"],
+    "capabilities": {
+      "enable_escalation": true,
+      "escalation_protocol": "help_first",
+      "transfer_message": "Please hold",
+      "transfer_branches": []
+    },
+    "outbound_config": {
+      "voicemail_action": "hangup",
+      "voicemail_message": "",
+      "outbound_message": ""
+    }
+  },
+  "actions": [
+    {
+      "name": "get_deal_stage",
+      "description": "Searches for a HubSpot deal by invoice number and returns the current deal stage.",
+      "url": "https://api.hubapi.com/crm/v3/objects/deals/search",
+      "method": "POST",
+      "headers": [{"key": "Content-Type", "value": "application/json"}],
+      "input_parameters": [
+        {
+          "name": "dealname",
+          "type": "string",
+          "description": "The invoice number provided by the caller.",
+          "is_required": true
+        }
+      ],
+      "output_parameters": [
+        {
+          "name": "dealstage",
+          "description": "The current stage of the deal.",
+          "response_field_mapping": "results[0].properties.dealstage",
+          "type": "string"
+        },
+        {
+          "name": "pipeline",
+          "description": "The pipeline the deal belongs to.",
+          "response_field_mapping": "results[0].properties.pipeline",
+          "type": "string"
+        }
+      ],
+      "body_template": "{\n  \"filterGroups\": [\n    {\n      \"filters\": [\n        {\n          \"propertyName\": \"dealname\",\n          \"operator\": \"EQ\",\n          \"value\": \"{{dealname}}\"\n        }\n      ]\n    }\n  ],\n  \"properties\": [\"dealstage\", \"pipeline\"]\n}",
+      "use_raw_body": true,
+      "agent_id": "01KPRH3MQQEE3X70AV0A4JNT7K"
+    }
+  ]
+}

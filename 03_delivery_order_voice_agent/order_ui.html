@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Delivery Order System</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: #f0f2f5;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+
+    .card {
+      background: #fff;
+      border-radius: 16px;
+      box-shadow: 0 4px 24px rgba(0,0,0,0.08);
+      width: 100%;
+      max-width: 520px;
+      padding: 36px;
+    }
+
+    .header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 28px;
+    }
+
+    .header-icon {
+      background: #1a1a2e;
+      color: #fff;
+      width: 42px;
+      height: 42px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+    }
+
+    .header h1 {
+      font-size: 20px;
+      font-weight: 700;
+      color: #1a1a2e;
+    }
+
+    .header p {
+      font-size: 13px;
+      color: #888;
+      margin-top: 2px;
+    }
+
+    .field {
+      margin-bottom: 16px;
+    }
+
+    label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: #555;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-bottom: 6px;
+    }
+
+    input, select {
+      width: 100%;
+      padding: 10px 14px;
+      border: 1.5px solid #e0e0e0;
+      border-radius: 8px;
+      font-size: 14px;
+      color: #1a1a2e;
+      outline: none;
+      transition: border-color 0.2s;
+      background: #fafafa;
+    }
+
+    input:focus, select:focus {
+      border-color: #1a1a2e;
+      background: #fff;
+    }
+
+    .row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .actions {
+      display: flex;
+      gap: 10px;
+      margin-top: 24px;
+    }
+
+    button {
+      flex: 1;
+      padding: 12px;
+      border: none;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: opacity 0.2s, transform 0.1s;
+    }
+
+    button:hover { opacity: 0.88; }
+    button:active { transform: scale(0.98); }
+
+    .btn-random {
+      background: #f0f2f5;
+      color: #444;
+    }
+
+    .btn-send {
+      background: #1a1a2e;
+      color: #fff;
+    }
+
+    .btn-send:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .toast {
+      display: none;
+      margin-top: 16px;
+      padding: 12px 16px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 500;
+    }
+
+    .toast.success {
+      background: #e8f5e9;
+      color: #2e7d32;
+      border: 1px solid #c8e6c9;
+    }
+
+    .toast.error {
+      background: #fdecea;
+      color: #c62828;
+      border: 1px solid #f5c6cb;
+    }
+
+    .divider {
+      height: 1px;
+      background: #f0f2f5;
+      margin: 20px 0;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div class="header">
+      <div class="header-icon">📦</div>
+      <div>
+        <h1>New Delivery Order</h1>
+        <p>Sends to Zapier → Google Sheets</p>
+      </div>
+    </div>
+
+    <div class="field">
+      <label>Customer Name</label>
+      <input type="text" id="customer_name" placeholder="e.g. Alice Johnson" />
+    </div>
+
+    <div class="field">
+      <label>Pickup Address</label>
+      <input type="text" id="pickup_address" placeholder="e.g. 123 Warehouse Blvd, Los Angeles, CA" />
+    </div>
+
+    <div class="field">
+      <label>Delivery Address</label>
+      <input type="text" id="delivery_address" placeholder="e.g. 456 Elm Street, Pasadena, CA" />
+    </div>
+
+    <div class="row">
+      <div class="field">
+        <label>Package</label>
+        <input type="text" id="package_description" placeholder="e.g. 2x monitors" />
+      </div>
+      <div class="field">
+        <label>Priority</label>
+        <select id="priority">
+          <option value="standard">Standard</option>
+          <option value="express">Express</option>
+          <option value="same_day">Same Day</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="divider"></div>
+
+    <div class="actions">
+      <button class="btn-random" onclick="fillRandom()">🎲 Random Fill</button>
+      <button class="btn-send" id="sendBtn" onclick="sendOrder()">Send Order →</button>
+    </div>
+
+    <div class="toast" id="toast"></div>
+  </div>
+
+  <script>
+    const SEND_URL = "/send-order";
+
+    const randomData = [
+      {
+        customer_name: "James Park",
+        pickup_address: "10 Warehouse Lane, Los Angeles, CA 90001",
+        delivery_address: "99 Main St, Pasadena, CA 91101",
+        package_description: "3x laptops",
+        priority: "express"
+      },
+      {
+        customer_name: "Sarah Chen",
+        pickup_address: "5 Harbor Blvd, Long Beach, CA 90802",
+        delivery_address: "22 Oak Ave, Santa Monica, CA 90401",
+        package_description: "Medical supplies",
+        priority: "same_day"
+      },
+      {
+        customer_name: "Marcus Williams",
+        pickup_address: "77 Industrial Dr, Compton, CA 90220",
+        delivery_address: "300 Sunset Blvd, Hollywood, CA 90028",
+        package_description: "Office furniture - 1x desk",
+        priority: "standard"
+      },
+      {
+        customer_name: "Priya Patel",
+        pickup_address: "12 Commerce St, Burbank, CA 91502",
+        delivery_address: "88 Wilshire Ave, Beverly Hills, CA 90210",
+        package_description: "Camera equipment",
+        priority: "express"
+      },
+      {
+        customer_name: "Leo Nguyen",
+        pickup_address: "40 Freight Rd, Vernon, CA 90058",
+        delivery_address: "15 Pine St, Glendale, CA 91205",
+        package_description: "Clothing - 4 boxes",
+        priority: "standard"
+      }
+    ];
+
+    let lastRandom = -1;
+
+    function fillRandom() {
+      let idx;
+      do { idx = Math.floor(Math.random() * randomData.length); }
+      while (idx === lastRandom);
+      lastRandom = idx;
+
+      const d = randomData[idx];
+      document.getElementById("customer_name").value = d.customer_name;
+      document.getElementById("pickup_address").value = d.pickup_address;
+      document.getElementById("delivery_address").value = d.delivery_address;
+      document.getElementById("package_description").value = d.package_description;
+      document.getElementById("priority").value = d.priority;
+      hideToast();
+    }
+
+    async function sendOrder() {
+      const customer_name = document.getElementById("customer_name").value.trim();
+      const pickup_address = document.getElementById("pickup_address").value.trim();
+      const delivery_address = document.getElementById("delivery_address").value.trim();
+      const package_description = document.getElementById("package_description").value.trim();
+      const priority = document.getElementById("priority").value;
+
+      if (!customer_name || !pickup_address || !delivery_address || !package_description) {
+        showToast("Please fill in all fields before sending.", "error");
+        return;
+      }
+
+      const btn = document.getElementById("sendBtn");
+      btn.disabled = true;
+      btn.textContent = "Sending...";
+
+      try {
+        const res = await fetch(SEND_URL, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ customer_name, pickup_address, delivery_address, package_description, priority })
+        });
+
+        if (res.ok) {
+          showToast(`Order sent for ${customer_name} — check your Google Sheet!`, "success");
+          clearForm();
+        } else {
+          showToast(`Zapier returned status ${res.status}. Check the webhook URL.`, "error");
+        }
+      } catch (err) {
+        showToast(`Failed to send: ${err.message}`, "error");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Send Order →";
+      }
+    }
+
+    function clearForm() {
+      ["customer_name", "pickup_address", "delivery_address", "package_description"].forEach(id => {
+        document.getElementById(id).value = "";
+      });
+      document.getElementById("priority").value = "standard";
+    }
+
+    function showToast(msg, type) {
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.className = `toast ${type}`;
+      t.style.display = "block";
+    }
+
+    function hideToast() {
+      document.getElementById("toast").style.display = "none";
+    }
+  </script>
+</body>
+</html>

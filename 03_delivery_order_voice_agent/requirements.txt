@@ -1,0 +1,7 @@
+flask
+requests
+anthropic
+python-dotenv
+gspread
+google-auth
+mcp[cli]
